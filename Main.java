@@ -1,36 +1,94 @@
+import java.util.Scanner;
+
 public class Main {
     public static void main(String[] args) {
-        Reserva res1 = new Reserva("Laptop Gaming", 1200.0, 10);
-        Reserva res2 = new Reserva("Audífonos Bluetooth", 80.0, 5);
+        Scanner scanner = new Scanner(System.in);
+        EmpresaBicicletas empresa = new EmpresaBicicletas();
+        int opcion = 0;
 
-        System.out.println("=== DEMOSTRACIÓN RESERVA 1 ===");
-        res1.mostrarInformacion();
+        // Bucle continuo para el menú de navegación
+        do {
+            System.out.println("\n=== SISTEMA DE ARRIENDO DE BICICLETAS ===");
+            System.out.println("1. Registrar arriendo");
+            System.out.println("2. Listar arriendos");
+            System.out.println("3. Buscar arriendo por código");
+            System.out.println("4. Ver resumen");
+            System.out.println("5. Eliminar arriendo por código");
+            System.out.println("6. Salir");
+            System.out.print("Seleccione una opción: ");
 
+            try {
+                opcion = Integer.parseInt(scanner.nextLine());
 
-        System.out.println("Total por 3 Laptops (sin descuento): $" + res1.calcularTotal(3));
-        System.out.println("Total por 3 Laptops (con 10% descuento): $" + res1.calcularTotal(3, 10.0));
+                switch (opcion) {
+                    case 1:
+                        System.out.print("Ingrese código de arriendo: ");
+                        String codigo = scanner.nextLine();
 
+                        System.out.print("Ingrese nombre del cliente: ");
+                        String cliente = scanner.nextLine();
 
-        System.out.println("\nProcesando reserva válida...");
-        res1.reservar(3);
+                        System.out.print("Ingrese horas de uso: ");
+                        int horas = Integer.parseInt(scanner.nextLine());
 
-        System.out.println("\nProcesando reserva inválida (supera stock)...");
-        res1.reservar(15);
+                        // Regla de negocio: Horas inválidas
+                        if (horas <= 0) {
+                            throw new Exception("Error: Las horas deben ser mayores a 0.");
+                        }
 
-        System.out.println("\nProcesando reserva inválida (cantidad <= 0)...");
-        res1.reservar(-2);
+                        System.out.print("Tipo de bicicleta (1: Normal | 2: Eléctrica): ");
+                        int tipo = Integer.parseInt(scanner.nextLine());
 
-        System.out.println("\n=== DEMOSTRACIÓN RESERVA 2 ===");
-        res2.mostrarInformacion();
+                        Arriendo nuevoArriendo;
+                        if (tipo == 1) {
+                            nuevoArriendo = new ArriendoNormal(codigo, cliente, horas);
+                        } else if (tipo == 2) {
+                            nuevoArriendo = new ArriendoElectrico(codigo, cliente, horas);
+                        } else {
+                            throw new Exception("Error: Tipo de bicicleta inválido.");
+                        }
 
+                        empresa.registrarArriendo(nuevoArriendo);
+                        break;
 
-        System.out.println("Total por 2 Audífonos (sin descuento): $" + res2.calcularTotal(2));
-        System.out.println("Total por 2 Audífonos (con 15% descuento): $" + res2.calcularTotal(2, 15.0));
+                    case 2:
+                        empresa.listarArriendos();
+                        break;
 
-        System.out.println("\nProcesando reserva válida...");
-        res2.reservar(2);
+                    case 3:
+                        System.out.print("Ingrese el código a buscar: ");
+                        String codBuscar = scanner.nextLine();
+                        Arriendo a = empresa.buscarArriendo(codBuscar);
+                        System.out.println(a.mostrarDetalle());
+                        break;
 
-        System.out.println("\nEstado final del producto 2:");
-        res2.mostrarInformacion();
+                    case 4:
+                        empresa.verResumen();
+                        break;
+
+                    case 5:
+                        System.out.print("Ingrese el código a eliminar: ");
+                        String codEliminar = scanner.nextLine();
+                        empresa.eliminarArriendo(codEliminar);
+                        break;
+
+                    case 6:
+                        System.out.println("Saliendo del sistema...");
+                        break;
+
+                    default:
+                        System.out.println("Opción no válida. Intente de nuevo.");
+                }
+
+            } catch (NumberFormatException e) {
+                System.out.println("Error de formato: Debe ingresar un número entero válido.");
+            } catch (Exception e) {
+                // Captura las excepciones lanzadas con los mensajes del sistema
+                System.out.println(e.getMessage());
+            }
+
+        } while (opcion != 6);
+
+        scanner.close();
     }
 }
